@@ -4,12 +4,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, MapPin, Filter, Clock } from "lucide-react";
 import { InputField } from "../components/common/FormFields";
+import { useDebouncedSearchParams } from "../hooks/useDebouncedSearchParams";
 
 export default function SearchFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
-
-
+  // Search text updates the URL only after typing pauses (no request per keystroke).
+  const search = useDebouncedSearchParams({ key: "search", delay: 400 });
 
   const update = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -28,8 +29,8 @@ export default function SearchFilters() {
       <div className="relative flex-1 max-w-md">
         <InputField
           placeholder="Search lawyer..."
-          value={searchParams.get("search") ?? ""}
-          onChange={(e) => update("search", e.target.value)}
+          value={search.value}
+          onChange={(e) => search.setValue(e.target.value)}
           leftIcon={<Search className="h-5 w-5" />}
           inputClassName="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg
                      focus:ring-2 focus:ring-blue-500 focus:border-transparent"

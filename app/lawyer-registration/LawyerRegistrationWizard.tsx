@@ -17,14 +17,21 @@ import { step0Error, step1Error, step2Error } from "./validation";
 
 export default function LawyerRegistrationWizard() {
   const dispatch = useAppDispatch();
-  const { draft, activeStep } = useAppSelector((s) => s.lawyerRegistration);
+  const { draft: storedDraft, activeStep } = useAppSelector((s) => s.lawyerRegistration);
+  // Password stays in local component state only — never in Redux.
+  const [password, setPassword] = useState("");
   const [blockMessage, setBlockMessage] = useState<string | null>(null);
 
+  const draft: LawyerRegistrationDraft = { ...storedDraft, password };
   const panel = SIDE_PANELS[activeStep] ?? SIDE_PANELS[0];
 
   const setField = (field: keyof LawyerRegistrationDraft, value: string | boolean) => {
     setBlockMessage(null);
-    dispatch(updateDraft({ [field]: value } as Partial<LawyerRegistrationDraft>));
+    if (field === "password") {
+      setPassword(String(value));
+      return;
+    }
+    dispatch(updateDraft({ [field]: value }));
   };
 
   const handleNext = () => {
@@ -57,9 +64,10 @@ export default function LawyerRegistrationWizard() {
       setBlockMessage(err);
       return;
     }
-    console.log("Lawyer profile payload (wire to API):", { ...draft });
+    // TODO: send `draft` to the API once lawyer sign-up exists on the backend.
     alert("Profile created (demo). Connect your API here.");
     dispatch(resetLawyerRegistration());
+    setPassword("");
     setBlockMessage(null);
   };
 

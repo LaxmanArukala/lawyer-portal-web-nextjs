@@ -6,9 +6,12 @@ import BlogList from "@/app/blog/BlogList";
 
 import type { Metadata } from "next";
 
+// Render on each request (data comes from the API, which isn't available at build time).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Blogs",
-  description: "Browse verified lawyers by expertise and location",
+  title: "Legal Blog",
+  description: "Legal insights, case studies and expert analysis from practising lawyers.",
 };
 export default async function BlogPage() {
 

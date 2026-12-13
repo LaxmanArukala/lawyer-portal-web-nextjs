@@ -1,56 +1,44 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 interface Options {
   key?: string;
   delay?: number;
 }
 
-export function useDebouncedSearchParams({
-  key = "search",
-  delay = 500,
-}: Options = {}) {
+/**
+ * Keeps a text input in sync with one URL search param, but only writes
+ * to the URL after the user stops typing for `delay` ms.
+ */
+export function useDebouncedSearchParams({ key = "search", delay = 500 }: Options = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const urlValue = searchParams.get(key) ?? "";
 
-  const [value, setValue] = useState(searchParams.get(key) ?? "");
+  const [value, setValue] = useState(urlValue);
   const [isPending, startTransition] = useTransition();
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  /* 🔁 Sync URL → input (back/forward) */
+  // URL -> input (back/forward buttons, "clear filters" links)
   useEffect(() => {
-    setValue(searchParams.get(key) ?? "");
-  }, [searchParams, key]);
+    // Don't overwrite what the user is typing (e.g. a trailing space) if it already matches.
+    setValue((current) => (current.trim() === urlValue ? current : urlValue));
+  }, [urlValue]);
 
-  /* ⏱ Debounced URL update (LOW PRIORITY) */
+  // input -> URL, debounced; skip when nothing actually changed
   useEffect(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    if (value.trim() === urlValue) return;
 
-    timerRef.current = setTimeout(() => {
+    const timer = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString());
-
-      if (!value) {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-
-      // 🔥 Critical fix
-      startTransition(() => {
-        router.replace(`?${params.toString()}`);
-      });
+      if (value.trim()) params.set(key, value.trim());
+      else params.delete(key);
+      startTransition(() => router.replace(`?${params.toString()}`, { scroll: false }));
     }, delay);
 
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [value, delay, key]);
+    return () => clearTimeout(timer);
+  }, [value, urlValue, searchParams, key, delay, router]);
 
-  return {
-    value,
-    setValue,
-    isPending, // optional: show loader if needed
-  };
+  return { value, setValue, isPending };
 }

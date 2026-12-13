@@ -244,7 +244,7 @@ export default function LawyerTabs({ lawyerResponse }: LawyerTabsProps){
                         Achievements & Recognition
                       </h3>
                       <div className="space-y-2">
-                        {lawyerResponse?.data?.data?.achievements.map(
+                        {lawyerResponse?.data?.data?.achievements?.map(
                           (achievement, index) => (
                             <div
                               key={index}

@@ -14,11 +14,14 @@ export interface LawyerRegistrationDraft {
   acceptTerms: boolean;
 }
 
-const initialDraft: LawyerRegistrationDraft = {
+/** What Redux keeps. The password is deliberately NOT stored in Redux
+ *  (it would show up in DevTools/logs); the wizard keeps it in local state. */
+export type StoredLawyerDraft = Omit<LawyerRegistrationDraft, "password">;
+
+const initialDraft: StoredLawyerDraft = {
   fullName: "",
   email: "",
   phone: "",
-  password: "",
   barCouncilNumber: "",
   specialization: "",
   yearsOfExperience: "",
@@ -29,7 +32,7 @@ const initialDraft: LawyerRegistrationDraft = {
 };
 
 export interface LawyerRegistrationState {
-  draft: LawyerRegistrationDraft;
+  draft: StoredLawyerDraft;
   activeStep: number;
 }
 
@@ -42,7 +45,7 @@ const lawyerRegistrationSlice = createSlice({
   name: "lawyerRegistration",
   initialState,
   reducers: {
-    updateDraft(state, action: PayloadAction<Partial<LawyerRegistrationDraft>>) {
+    updateDraft(state, action: PayloadAction<Partial<StoredLawyerDraft>>) {
       state.draft = { ...state.draft, ...action.payload };
     },
     setActiveStep(state, action: PayloadAction<number>) {

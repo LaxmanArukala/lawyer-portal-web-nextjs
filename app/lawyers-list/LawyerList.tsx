@@ -47,7 +47,7 @@ export default function LawyerList({ lawyers }: { lawyers: Lawyer[] }) {
                     <h3 className="text-xl font-bold text-gray-900">
                       {lawyer.first_name} {lawyer.last_name}
                     </h3>
-                    {lawyer.specilization.length > 0 && (
+                    {specializations && (
                       <p className="text-blue-600 font-medium">
                         {/* {lawyer.specilization.join(",")} */}
                         {specializations}
@@ -89,7 +89,7 @@ export default function LawyerList({ lawyers }: { lawyers: Lawyer[] }) {
 
             <div className="mt-4">
               <div className="text-sm text-gray-600 mb-2">
-                Languages: {lawyer.languages.join(", ")}
+                Languages: {lawyer.languages?.join(", ")}
               </div>
               {/* <div className="text-sm text-gray-600">
                     Achievements: {lawyer.achievements.join(', ')}

@@ -37,7 +37,7 @@ export default async function LawyerDetailPage({
             <div className="bg-white rounded-xl shadow-sm p-8 mb-8">
               <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-6">
                 <img
-                  src={lawyerResponse?.data?.data?.image}
+                  src={lawyerResponse?.data?.data?.image || "/avatar.svg"}
                   alt={lawyerResponse?.data?.data?.first_name}
                   className="w-32 h-32 rounded-full object-cover mx-auto md:mx-0"
                 />
@@ -63,7 +63,7 @@ export default async function LawyerDetailPage({
                     </div>
                     <div className="flex items-center">
                       <Globe className="h-4 w-4 mr-1" />
-                      {lawyerResponse?.data?.data?.languages.join(", ")}
+                      {lawyerResponse?.data?.data?.languages?.join(", ")}
                     </div>
                   </div>
 
@@ -273,7 +273,7 @@ export default async function LawyerDetailPage({
                         Achievements & Recognition
                       </h3>
                       <div className="space-y-2">
-                        {lawyerResponse?.data?.data?.achievements.map(
+                        {lawyerResponse?.data?.data?.achievements?.map(
                           (achievement, index) => (
                             <div
                               key={index}

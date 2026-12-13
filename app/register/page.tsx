@@ -51,7 +51,7 @@ const SignupPage: React.FC = () => {
     validateOnMount: true,
     validationSchema,
     onSubmit: (values) => {
-      console.log("Registration Data:", values);
+      // TODO: call the sign-up API here (never log passwords).
       alert("Registration successful!");
       router.push("/login");
     },
